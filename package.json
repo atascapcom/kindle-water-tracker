@@ -1,0 +1,10 @@
+{
+  "name": "kindle-water-tracker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Family water tracker that lives on a jailbroken Kindle's sleep screen. No server, no Wi-Fi, no dependencies.",
+  "author": "Aşkın Ataş",
+  "license": "MIT",
+  "scripts": { "build": "node yerel-pano.js" }
+}

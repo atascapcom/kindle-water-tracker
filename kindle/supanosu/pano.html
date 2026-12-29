@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="tr"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Su Panosu</title>
+<style>
+*{margin:0;padding:0;-webkit-box-sizing:border-box;box-sizing:border-box}
+html,body{width:100%;height:100%;background:#fff;color:#000;
+  font-family:Helvetica,Arial,sans-serif;-webkit-text-size-adjust:none;
+  overflow:hidden;-webkit-user-select:none;user-select:none}
+#g{width:100%;border-collapse:collapse}
+#g td{width:50%;padding:5px;vertical-align:top}
+.h{position:relative}
+.k{display:block;width:100%;background:#fff;color:#000;border:4px solid #000;
+   border-radius:12px;text-align:center;padding:8px 4px 10px;cursor:pointer}
+.k.bitti{border-width:9px;padding:3px 0 5px}
+.rol{display:block;font-weight:bold;letter-spacing:2px;line-height:1.1}
+.isim{display:block;line-height:1.2}
+.lt{display:block;font-weight:bold;margin-top:4px;line-height:1.15}
+.ss{display:block;line-height:1.05}
+.eksi{position:absolute;background:#fff;color:#000;border:3px solid #000;
+      border-radius:8px;text-align:center;font-weight:bold;cursor:pointer}
+svg{display:block;margin:4px auto 0}
+</style></head><body>
+<table id="g" cellpadding="0" cellspacing="0"><tbody></tbody></table>
+<div style="height:14px"></div>
+<script>
+var KISILER = [{"id":"kisi1","rol":"BABA","isim":"Ali","sise":500,"hedef":4000,"tip":"man"},{"id":"kisi2","rol":"ANNE","isim":"Ayşe","sise":250,"hedef":2000,"tip":"woman"},{"id":"kisi3","rol":"ABİ","isim":"Can","sise":350,"hedef":1050,"tip":"boy"},{"id":"kisi4","rol":"BEBEK","isim":"Elif","sise":350,"hedef":700,"tip":"girl"}];
+var SEKILLER = {"man":{"d":"M 88,71.5 L 88,86 C 70,88 52,98 46,116 L 33,218 C 31,232 49,234 51,220 L 67,136 C 65,174 63,204 63,236 L 61,262 L 57,386 C 56,400 85,400 85,386 L 96,266 L 104,266 L 115,386 C 115,400 144,400 143,386 L 139,262 L 137,236 C 137,204 135,174 133,136 L 149,220 C 151,234 169,232 167,218 L 154,116 C 148,98 130,88 112,86 L 112,71.5 A 30,30 0 1,0 88,71.5 Z","ust":14,"alt":400},"woman":{"d":"M 88,65.3 L 88,82 C 70,84 56,94 50,112 L 38,212 C 36,226 54,228 56,214 L 70,132 C 68,168 67,185 66,200 L 38,292 L 72,292 L 70,386 C 69,399 92,399 91,386 L 92,292 L 108,292 L 109,386 C 108,399 131,399 130,386 L 128,292 L 162,292 L 134,200 C 133,185 132,168 130,132 L 144,214 C 146,228 164,226 162,212 L 150,112 C 144,94 130,84 112,82 L 112,65.3 A 28,28 0 1,0 88,65.3 Z","ust":12,"alt":400},"boy":{"d":"M 86,108.8 L 86,122 C 70,124 58,132 52,148 L 42,238 C 40,251 58,253 59,240 L 70,164 C 69,196 68,224 68,250 L 66,268 L 62,388 C 61,400 86,400 85,388 L 94,272 L 106,272 L 115,388 C 114,400 139,400 138,388 L 134,268 L 132,250 C 132,224 131,196 130,164 L 141,240 C 142,253 160,251 158,238 L 148,148 C 142,132 130,124 114,122 L 114,108.8 A 32,32 0 1,0 86,108.8 Z","ust":48,"alt":400},"girl":{"d":"M 86,122.5 L 86,136 C 72,138 61,146 56,160 L 46,240 C 44,252 60,254 61,242 L 72,176 C 71,200 70,212 70,222 L 46,300 L 76,300 L 74,388 C 73,400 94,400 93,388 L 94,300 L 106,300 L 107,388 C 106,400 127,400 126,388 L 124,300 L 154,300 L 130,222 C 130,212 129,200 128,176 L 139,242 C 140,254 156,252 154,240 L 144,160 C 139,146 128,138 114,136 L 114,122.5 A 30,30 0 1,0 86,122.5 Z","ust":66,"alt":400}};
+var ANAHTAR = 'wateraqua';
+
+/* ---- gun anahtari: yerel tarih ---- */
+function bugun(){
+  var d = new Date(), p = function(n){ return (n<10?'0':'')+n; };
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
+}
+
+/* ---- durum: tarayici hafizasinda. Gun donunce KENDI sifirlar. ---- */
+function bosDurum(){
+  var s = {}; for (var i=0;i<KISILER.length;i++) s[KISILER[i].id] = 0;
+  return { gun: bugun(), sayac: s };
+}
+function oku(){
+  try {
+    var h = localStorage.getItem(ANAHTAR);
+    if (h) {
+      var d = JSON.parse(h);
+      if (d && d.gun === bugun() && d.sayac) {
+        var s = bosDurum();
+        for (var i=0;i<KISILER.length;i++){
+          var id = KISILER[i].id;
+          if (typeof d.sayac[id] === 'number') s.sayac[id] = d.sayac[id];
+        }
+        return { gun: d.gun, sayac: s.sayac };
+      }
+    }
+  } catch(e){}
+  return bosDurum();
+}
+function yaz(d){ try { localStorage.setItem(ANAHTAR, JSON.stringify(d)); } catch(e){} }
+
+var durum = oku();
+/* Gun dondugunde ekran sifirlaniyor ama eski kayit hafizada kaliyordu.
+   Hemen ustune yaz ki depo ile ekran ayni seyi soylesin. */
+(function(){
+  try {
+    var h = localStorage.getItem(ANAHTAR);
+    if (!h || JSON.parse(h).gun !== durum.gun) yaz(durum);
+  } catch(e) { yaz(durum); }
+})();
+
+/* ---- olculer ekran yuksekliginden turetilir ---- */
+function olcu(){
+  var h = window.innerHeight || 732;
+  var rol = Math.round(h/24), isim = Math.round(h/34);
+  var lt = Math.round(h/32), ss = Math.round(h/42);
+  var satir = h/2;
+  var cerceve = 10 + 8 + 18;
+  var metin = rol*1.1 + isim*1.2 + lt*1.15 + ss*1.05 + 10;
+  var fh = Math.max(120, Math.round(satir - cerceve - metin));
+  return { rol:rol, isim:isim, lt:lt, ss:ss, fh:fh, fw:Math.round(fh*200/420),
+           eksi:Math.round(h/17), pad:Math.round(h/168) };
+}
+
+function litre(ml){
+  var v = ml/1000;
+  var s = (Math.round(v*10)===v*10) ? v.toFixed(1) : v.toFixed(2);
+  return s.replace('.', ',');
+}
+
+/* ---- su: dalgali ust kenar, siluete kirpilir ---- */
+function suYolu(ust, alt, o){
+  if (o <= 0) return '';
+  if (o >= 1) return 'M -20,'+(ust-25)+' L 220,'+(ust-25)+' L 220,430 L -20,430 Z';
+  var y = alt - o*(alt-ust), a = 8;
+  return 'M -20,'+y+' q 27.5,'+(-a)+' 55,0 t 55,0 t 55,0 t 55,0 t 55,0 L 240,430 L -20,430 Z';
+}
+
+function siluet(tip, o, uid, w, h){
+  var f = SEKILLER[tip] || SEKILLER.man;
+  var sw = Math.max(5, Math.round(6.5*200/Math.max(60,w)));
+  var su = suYolu(f.ust, f.alt, o);
+  return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 200 420">'
+    + '<defs><clipPath id="c'+uid+'"><path d="'+f.d+'"/></clipPath></defs>'
+    + '<path d="'+f.d+'" fill="#fff" stroke="#000" stroke-width="'+sw+'" stroke-linejoin="round"/>'
+    + (su ? '<path d="'+su+'" fill="#000" clip-path="url(#c'+uid+')"/>' : '')
+    + '<path d="'+f.d+'" fill="none" stroke="#000" stroke-width="'+sw+'" stroke-linejoin="round"/>'
+    + '</svg>';
+}
+
+function ciz(){
+  var L = olcu(), g = document.getElementById('g').getElementsByTagName('tbody')[0];
+  var h = '';
+  for (var r=0; r<2; r++){
+    h += '<tr>';
+    for (var c=0; c<2; c++){
+      var p = KISILER[r*2+c];
+      if (!p) { h += '<td></td>'; continue; }
+      var n = durum.sayac[p.id] || 0, ml = n*p.sise;
+      var o = Math.min(1, ml/p.hedef), bitti = ml >= p.hedef;
+      h += '<td><div class="h">'
+        + '<div class="k'+(bitti?' bitti':'')+'" data-id="'+p.id+'" data-yon="1">'
+        +   '<span class="rol" style="font-size:'+L.rol+'px">'+p.rol+'</span>'
+        +   '<span class="isim" style="font-size:'+L.isim+'px">'+p.isim+'</span>'
+        +   siluet(p.tip, o, p.id, L.fw, L.fh)
+        +   '<span class="lt" style="font-size:'+L.lt+'px">'+litre(ml)+' / '+litre(p.hedef)+' L'+(bitti?' &nbsp;\u2713':'')+'</span>'
+        +   '<span class="ss" style="font-size:'+L.ss+'px">'+n+' \u015fi\u015fe</span>'
+        + '</div>'
+        + '<div class="eksi" data-id="'+p.id+'" data-yon="-1" style="top:'+(L.pad+5)+'px;right:'+(L.pad+5)+'px;'
+        +   'width:'+L.eksi+'px;height:'+L.eksi+'px;line-height:'+(L.eksi-6)+'px;font-size:'+Math.round(L.eksi*0.62)+'px">\u2212</div>'
+        + '</div></td>';
+    }
+    h += '</tr>';
+  }
+  g.innerHTML = h;
+}
+
+/* ---- adres cubugunu gizlemeye calis ---- */
+function gizle(){ try { window.scrollTo(0,2); } catch(e){} }
+var tamDenendi = false;
+function tamEkran(){
+  if (tamDenendi) return; tamDenendi = true;
+  var e = document.documentElement;
+  try { if (e.requestFullscreen) e.requestFullscreen();
+        else if (e.webkitRequestFullscreen) e.webkitRequestFullscreen(); } catch(x){}
+}
+
+/* ---- dokunuslar ---- */
+function dokun(ev){
+  var t = ev.target;
+  while (t && t !== document.body && !t.getAttribute('data-id')) t = t.parentNode;
+  if (!t || !t.getAttribute) return;
+  var id = t.getAttribute('data-id'); if (!id) return;
+  var yon = parseInt(t.getAttribute('data-yon'), 10) || 1;
+  ev.preventDefault(); ev.stopPropagation();
+  tamEkran();
+  /* gun dondu mu — her dokunusta kontrol */
+  if (durum.gun !== bugun()) durum = bosDurum();
+  var v = (durum.sayac[id] || 0) + yon;
+  durum.sayac[id] = v < 0 ? 0 : v;
+  yaz(durum);
+  ciz(); gizle();
+}
+document.addEventListener('click', dokun, false);
+
+/* ---- ilk cizim + gun donumu bekcisi ---- */
+ciz();
+setTimeout(gizle, 60);
+window.addEventListener('load', function(){ setTimeout(gizle, 150); });
+window.addEventListener('resize', function(){ ciz(); });
+setInterval(function(){
+  if (durum.gun !== bugun()) { durum = bosDurum(); yaz(durum); ciz(); }
+}, 60000);
+</script></body></html>
