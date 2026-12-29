@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Water Tracker</title>
+<style>
+*{margin:0;padding:0;-webkit-box-sizing:border-box;box-sizing:border-box}
+html,body{width:100%;height:100%;background:#fff;color:#000;
+  font-family:Helvetica,Arial,sans-serif;-webkit-text-size-adjust:none;
+  overflow:hidden;-webkit-user-select:none;user-select:none}
+#g{width:100%;border-collapse:collapse}
+#g td{width:50%;padding:5px;vertical-align:top}
+.cell{position:relative}
+.card{display:block;width:100%;background:#fff;color:#000;border:4px solid #000;
+   border-radius:12px;text-align:center;padding:8px 4px 10px;cursor:pointer}
+.card.done{border-width:9px;padding:3px 0 5px}
+.role{display:block;font-weight:bold;letter-spacing:2px;line-height:1.1}
+.name{display:block;line-height:1.2}
+.liters{display:block;font-weight:bold;margin-top:4px;line-height:1.15}
+.count{display:block;line-height:1.05}
+.minus{position:absolute;background:#fff;color:#000;border:3px solid #000;
+      border-radius:8px;text-align:center;font-weight:bold;cursor:pointer}
+svg{display:block;margin:4px auto 0}
+</style></head><body>
+<table id="g" cellpadding="0" cellspacing="0"><tbody></tbody></table>
+<div style="height:14px"></div>
+<script>
+var PEOPLE = [{"id":"p1","role":"DAD","name":"Sam","figure":"man","bottleMl":500,"goalMl":4000},{"id":"p2","role":"MOM","name":"Anna","figure":"woman","bottleMl":250,"goalMl":2000},{"id":"p3","role":"BROTHER","name":"Leo","figure":"boy","bottleMl":350,"goalMl":1050},{"id":"p4","role":"BABY","name":"Mia","figure":"girl","bottleMl":350,"goalMl":700}];
+var FIGURES = {"man":{"path":"M 88,71.5 L 88,86 C 70,88 52,98 46,116 L 33,218 C 31,232 49,234 51,220 L 67,136 C 65,174 63,204 63,236 L 61,262 L 57,386 C 56,400 85,400 85,386 L 96,266 L 104,266 L 115,386 C 115,400 144,400 143,386 L 139,262 L 137,236 C 137,204 135,174 133,136 L 149,220 C 151,234 169,232 167,218 L 154,116 C 148,98 130,88 112,86 L 112,71.5 A 30,30 0 1,0 88,71.5 Z","topY":14,"botY":400},"woman":{"path":"M 88,65.3 L 88,82 C 70,84 56,94 50,112 L 38,212 C 36,226 54,228 56,214 L 70,132 C 68,168 67,185 66,200 L 38,292 L 72,292 L 70,386 C 69,399 92,399 91,386 L 92,292 L 108,292 L 109,386 C 108,399 131,399 130,386 L 128,292 L 162,292 L 134,200 C 133,185 132,168 130,132 L 144,214 C 146,228 164,226 162,212 L 150,112 C 144,94 130,84 112,82 L 112,65.3 A 28,28 0 1,0 88,65.3 Z","topY":12,"botY":400},"boy":{"path":"M 86,108.8 L 86,122 C 70,124 58,132 52,148 L 42,238 C 40,251 58,253 59,240 L 70,164 C 69,196 68,224 68,250 L 66,268 L 62,388 C 61,400 86,400 85,388 L 94,272 L 106,272 L 115,388 C 114,400 139,400 138,388 L 134,268 L 132,250 C 132,224 131,196 130,164 L 141,240 C 142,253 160,251 158,238 L 148,148 C 142,132 130,124 114,122 L 114,108.8 A 32,32 0 1,0 86,108.8 Z","topY":48,"botY":400},"girl":{"path":"M 86,122.5 L 86,136 C 72,138 61,146 56,160 L 46,240 C 44,252 60,254 61,242 L 72,176 C 71,200 70,212 70,222 L 46,300 L 76,300 L 74,388 C 73,400 94,400 93,388 L 94,300 L 106,300 L 107,388 C 106,400 127,400 126,388 L 124,300 L 154,300 L 130,222 C 130,212 129,200 128,176 L 139,242 C 140,254 156,252 154,240 L 144,160 C 139,146 128,138 114,136 L 114,122.5 A 30,30 0 1,0 86,122.5 Z","topY":66,"botY":400}};
+var TEXT = {"lang":"en","title":"Water Tracker","bottle":"bottle","bottles":"bottles","decimal":"."};
+var KEY = 'watertracker';
+
+/* ---- day key: local date ---- */
+function today(){
+  var d = new Date(), p = function(n){ return (n<10?'0':'')+n; };
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
+}
+
+/* ---- state lives in the browser and resets ITSELF when the day changes ---- */
+function emptyState(){
+  var s = {}; for (var i=0;i<PEOPLE.length;i++) s[PEOPLE[i].id] = 0;
+  return { day: today(), counts: s };
+}
+function load(){
+  try {
+    var raw = localStorage.getItem(KEY);
+    if (raw) {
+      var d = JSON.parse(raw);
+      if (d && d.day === today() && d.counts) {
+        var s = emptyState();
+        for (var i=0;i<PEOPLE.length;i++){
+          var id = PEOPLE[i].id;
+          if (typeof d.counts[id] === 'number') s.counts[id] = d.counts[id];
+        }
+        return { day: d.day, counts: s.counts };
+      }
+    }
+  } catch(e){}
+  return emptyState();
+}
+function save(d){ try { localStorage.setItem(KEY, JSON.stringify(d)); } catch(e){} }
+
+var state = load();
+/* After a day change the screen is reset but the old record would stay in
+   storage. Overwrite it now so storage and screen say the same thing. */
+(function(){
+  try {
+    var raw = localStorage.getItem(KEY);
+    if (!raw || JSON.parse(raw).day !== state.day) save(state);
+  } catch(e) { save(state); }
+})();
+
+/* ---- all sizes follow from the screen height ---- */
+function sizes(){
+  var h = window.innerHeight || 732;
+  var role = Math.round(h/24), name = Math.round(h/34);
+  var liters = Math.round(h/32), count = Math.round(h/42);
+  var row = h/2;
+  var frame = 10 + 8 + 18;
+  var text = role*1.1 + name*1.2 + liters*1.15 + count*1.05 + 10;
+  var fh = Math.max(120, Math.round(row - frame - text));
+  return { role:role, name:name, liters:liters, count:count, fh:fh, fw:Math.round(fh*200/420),
+           minus:Math.round(h/17), pad:Math.round(h/168) };
+}
+
+function toLiters(ml){
+  var v = ml/1000;
+  var s = (Math.round(v*10)===v*10) ? v.toFixed(1) : v.toFixed(2);
+  return s.replace('.', TEXT.decimal);
+}
+
+/* ---- water: wavy top edge, clipped to the figure ---- */
+function waterPath(top, bottom, r){
+  if (r <= 0) return '';
+  if (r >= 1) return 'M -20,'+(top-25)+' L 220,'+(top-25)+' L 220,430 L -20,430 Z';
+  var y = bottom - r*(bottom-top), a = 8;
+  return 'M -20,'+y+' q 27.5,'+(-a)+' 55,0 t 55,0 t 55,0 t 55,0 t 55,0 L 240,430 L -20,430 Z';
+}
+
+function figure(type, r, uid, w, h){
+  var f = FIGURES[type] || FIGURES.man;
+  var sw = Math.max(5, Math.round(6.5*200/Math.max(60,w)));
+  var water = waterPath(f.topY, f.botY, r);
+  return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 200 420">'
+    + '<defs><clipPath id="c'+uid+'"><path d="'+f.path+'"/></clipPath></defs>'
+    + '<path d="'+f.path+'" fill="#fff" stroke="#000" stroke-width="'+sw+'" stroke-linejoin="round"/>'
+    + (water ? '<path d="'+water+'" fill="#000" clip-path="url(#c'+uid+')"/>' : '')
+    + '<path d="'+f.path+'" fill="none" stroke="#000" stroke-width="'+sw+'" stroke-linejoin="round"/>'
+    + '</svg>';
+}
+
+function draw(){
+  var L = sizes(), g = document.getElementById('g').getElementsByTagName('tbody')[0];
+  var h = '';
+  for (var r=0; r<2; r++){
+    h += '<tr>';
+    for (var c=0; c<2; c++){
+      var p = PEOPLE[r*2+c];
+      if (!p) { h += '<td></td>'; continue; }
+      var n = state.counts[p.id] || 0, ml = n*p.bottleMl;
+      var ratio = Math.min(1, ml/p.goalMl), done = ml >= p.goalMl;
+      h += '<td><div class="cell">'
+        + '<div class="card'+(done?' done':'')+'" data-id="'+p.id+'" data-step="1">'
+        +   '<span class="role" style="font-size:'+L.role+'px">'+p.role+'</span>'
+        +   '<span class="name" style="font-size:'+L.name+'px">'+p.name+'</span>'
+        +   figure(p.figure, ratio, p.id, L.fw, L.fh)
+        +   '<span class="liters" style="font-size:'+L.liters+'px">'+toLiters(ml)+' / '+toLiters(p.goalMl)+' L'+(done?' &nbsp;\u2713':'')+'</span>'
+        +   '<span class="count" style="font-size:'+L.count+'px">'+n+' '+(n===1?TEXT.bottle:TEXT.bottles)+'</span>'
+        + '</div>'
+        + '<div class="minus" data-id="'+p.id+'" data-step="-1" style="top:'+(L.pad+5)+'px;right:'+(L.pad+5)+'px;'
+        +   'width:'+L.minus+'px;height:'+L.minus+'px;line-height:'+(L.minus-6)+'px;font-size:'+Math.round(L.minus*0.62)+'px">\u2212</div>'
+        + '</div></td>';
+    }
+    h += '</tr>';
+  }
+  g.innerHTML = h;
+}
+
+/* ---- try to hide the address bar ---- */
+function hideBar(){ try { window.scrollTo(0,2); } catch(e){} }
+var triedFullscreen = false;
+function fullscreen(){
+  if (triedFullscreen) return; triedFullscreen = true;
+  var e = document.documentElement;
+  try { if (e.requestFullscreen) e.requestFullscreen();
+        else if (e.webkitRequestFullscreen) e.webkitRequestFullscreen(); } catch(x){}
+}
+
+/* ---- taps ---- */
+function tap(ev){
+  var t = ev.target;
+  while (t && t !== document.body && !t.getAttribute('data-id')) t = t.parentNode;
+  if (!t || !t.getAttribute) return;
+  var id = t.getAttribute('data-id'); if (!id) return;
+  var step = parseInt(t.getAttribute('data-step'), 10) || 1;
+  ev.preventDefault(); ev.stopPropagation();
+  fullscreen();
+  /* has the day changed? checked on every tap */
+  if (state.day !== today()) state = emptyState();
+  var v = (state.counts[id] || 0) + step;
+  state.counts[id] = v < 0 ? 0 : v;
+  save(state);
+  draw(); hideBar();
+}
+document.addEventListener('click', tap, false);
+
+/* ---- first draw + midnight watcher ---- */
+draw();
+setTimeout(hideBar, 60);
+window.addEventListener('load', function(){ setTimeout(hideBar, 150); });
+window.addEventListener('resize', function(){ draw(); });
+setInterval(function(){
+  if (state.day !== today()) { state = emptyState(); save(state); draw(); }
+}, 60000);
+</script></body></html>

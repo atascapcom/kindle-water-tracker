@@ -1,0 +1,26 @@
+# Kindle Water Tracker
+
+> Turns a jailbroken Kindle into an interactive family water intake tracker that stays on the sleep screen. Runs entirely on the device: no server, no Wi-Fi, no dependencies. MIT licensed. By Aşkın Ataş.
+
+Key facts:
+
+- Tested device: Kindle Oasis 3, firmware 5.18.2, Nosebleed jailbreak. Other models are untested and need the screen size changed in capture.sh and show.sh (1264x1680, 8 bit, 1280 bytes per row).
+- Requires a jailbreak that runs .sh scriptlets from the library as root, plus fbink. The repository contains no jailbreak.
+- Up to 4 people. Tap a figure to add a bottle, tap minus to undo. Resets at midnight.
+- Sleep screen method: on goingToScreenSaver, copy /dev/fb0, wait 2 s, write the copy back to /dev/fb0, refresh with fbink -s.
+- Opening a URL in the Kindle browser: the appmgrd start command ignores the url parameter; use the DevTools endpoint /json/new?URL on the port in DevToolsActivePort.
+- The English version was renamed and translated from a Turkish original that ran on a real device; the English files were tested in a simulated environment only.
+
+## Docs
+
+- [README](README.md): install, use, how it works, questions and answers
+- [Turkish summary](README.tr.md)
+
+## Code
+
+- [config.js](config.js): people, goals and words, the only file to edit
+- [build.js](build.js): builds kindle/watertracker/panel.html
+- [service.sh](kindle/watertracker/service.sh): listens for sleep and wake events
+- [capture.sh](kindle/watertracker/capture.sh): saves the framebuffer
+- [show.sh](kindle/watertracker/show.sh): writes the image to the sleep screen
+- [open-panel.sh](kindle/watertracker/open-panel.sh): opens a local page in the Kindle browser
